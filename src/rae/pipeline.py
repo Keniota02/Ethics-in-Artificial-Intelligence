@@ -160,8 +160,10 @@ def simulate_pipeline(
     # Initialize the selector.
     if selector is None:
         selector = PerformanceSelector()
-    elif not callable(getattr(selector, "scores", None)):
-        raise TypeError("selector must implement a callable scores(context) method.")
+    elif not (
+        callable(getattr(selector, "scores", None)) or callable(getattr(selector, "select", None))
+    ):
+        raise TypeError("selector must implement callable scores(context) or select(context, k).")
 
     # Initialize the random number generator.
     if rng is None:
@@ -173,7 +175,7 @@ def simulate_pipeline(
     child_seeds = rng.integers(
         0,
         np.iinfo(np.uint32).max,
-        size=2 * n_stages + 1,
+        size=3 * n_stages + 1,
         dtype=np.uint32,
     )
 
@@ -181,7 +183,11 @@ def simulate_pipeline(
 
     dropout_rng = np.random.default_rng(int(child_seeds[n_stages]))
 
-    selector_rngs = [np.random.default_rng(int(seed)) for seed in child_seeds[n_stages + 1 :]]
+    selector_rngs = [
+        np.random.default_rng(int(seed)) for seed in child_seeds[n_stages + 1 : 2 * n_stages + 1]
+    ]
+
+    selection_rngs = [np.random.default_rng(int(seed)) for seed in child_seeds[2 * n_stages + 1 :]]
 
     # Pre-generate performance noise for the entire population.
     stage_performances = []
@@ -260,6 +266,7 @@ def simulate_pipeline(
             history=history,
             judgement_noise=judgement_noise[stage][pool_positions],
             adult_maturation_weight=adult_maturation_weight,
+            selection_rng=selection_rngs[stage],
         )
 
         # Select the k athletes with the highest selector scores.

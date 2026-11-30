@@ -353,3 +353,57 @@ def test_context_rejects_non_numeric_adult_maturation_weight():
             history=[[0.0, 0.0]],
             adult_maturation_weight=True,
         )
+
+
+def test_choose_uses_custom_selection_rule():
+    """A custom selector must be able to return selected positions directly."""
+
+    class CustomSelector:
+        def select(self, context, k):
+            return np.array([2, 0])
+
+    context = create_context(history=[[1.0, 2.0, 3.0]])
+
+    selected = choose(CustomSelector(), context, k=2)
+
+    np.testing.assert_array_equal(selected, [2, 0])
+
+
+@pytest.mark.parametrize(
+    ("positions", "exception"),
+    [
+        ([0], ValueError),
+        ([0, 0], ValueError),
+        ([0, 3], ValueError),
+        ([0.0, 1.0], TypeError),
+    ],
+)
+def test_choose_rejects_invalid_custom_selection(positions, exception):
+    """Custom selections must contain k distinct valid integer positions."""
+
+    class CustomSelector:
+        def scores(self, context):
+            return context.observed
+
+        def select(self, context, k):
+            return np.asarray(positions)
+
+    context = create_context(history=[[1.0, 2.0, 3.0]])
+
+    with pytest.raises(exception):
+        choose(CustomSelector(), context, k=2)
+
+
+def test_context_rejects_invalid_selection_rng():
+    """The selection random generator must be a NumPy Generator or None."""
+    context = create_context(history=[[1.0, 2.0]])
+
+    with pytest.raises(TypeError):
+        StageContext(
+            stage=context.stage,
+            n_stages=context.n_stages,
+            candidates=context.candidates,
+            history=context.history,
+            judgement_noise=context.judgement_noise,
+            selection_rng="not-a-generator",
+        )

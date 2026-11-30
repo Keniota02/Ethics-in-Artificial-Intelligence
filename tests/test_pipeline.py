@@ -298,6 +298,91 @@ def test_pipeline_is_reproducible_with_same_seed():
     pd.testing.assert_frame_equal(result_1, result_2)
 
 
+def test_pipeline_provides_independent_selection_rng_per_stage():
+    """Each stage must receive its own selection random generator."""
+
+    class RandomSelector:
+        def __init__(self):
+            self.selection_rngs = []
+
+        def scores(self, context):
+            return context.observed
+
+        def select(self, context, k):
+            rng = context.selection_rng
+
+            assert isinstance(rng, np.random.Generator)
+
+            self.selection_rngs.append(rng)
+
+            return rng.permutation(len(context.candidates))[:k]
+
+    population = create_test_population(n=100)
+    selector = RandomSelector()
+
+    simulate_pipeline(
+        population,
+        stage_fractions=(0.5, 0.25),
+        dropout_unselected=0.0,
+        rng=np.random.default_rng(43),
+        selector=selector,
+    )
+
+    assert len(selector.selection_rngs) == 2
+    assert selector.selection_rngs[0] is not selector.selection_rngs[1]
+
+
+def test_random_selection_is_reproducible_with_same_seed():
+    """Random selection strategies must remain reproducible."""
+
+    class RandomSelector:
+        def scores(self, context):
+            return context.observed
+
+        def select(self, context, k):
+            return context.selection_rng.permutation(len(context.candidates))[:k]
+
+    population = create_test_population(n=100)
+
+    result_1 = simulate_pipeline(
+        population,
+        stage_fractions=(0.5, 0.25),
+        dropout_unselected=0.0,
+        rng=np.random.default_rng(43),
+        selector=RandomSelector(),
+    )
+
+    result_2 = simulate_pipeline(
+        population,
+        stage_fractions=(0.5, 0.25),
+        dropout_unselected=0.0,
+        rng=np.random.default_rng(43),
+        selector=RandomSelector(),
+    )
+
+    pd.testing.assert_frame_equal(result_1, result_2)
+
+
+def test_pipeline_accepts_selector_with_only_custom_selection():
+    """A custom selector does not need to implement scores()."""
+
+    class SelectOnlySelector:
+        def select(self, context, k):
+            return np.arange(k)
+
+    population = create_test_population(n=100)
+
+    result = simulate_pipeline(
+        population,
+        stage_fractions=(0.5,),
+        dropout_unselected=0.0,
+        rng=np.random.default_rng(43),
+        selector=SelectOnlySelector(),
+    )
+
+    assert result["selected"].sum() == 50
+
+
 def test_pipeline_does_not_modify_original_population():
     """The original population must remain unchanged."""
     population = create_test_population(n=100)
