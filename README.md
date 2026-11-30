@@ -24,10 +24,10 @@ The proposed RQ3 mitigation strategies are relative-age-adjusted scores, bio-ban
 | Talent-loss, fairness and selection-efficiency metrics | Implemented and tested |
 | ML selectors and historical training-data construction | Implemented and tested |
 | RQ1 experimental runner, paired analysis and figures | Completed and documented |
-| RQ2 experiments across stages and cohorts | Not yet implemented |
+| RQ2 experiments across stages and successive cohorts | Completed and documented |
 | RQ3 mitigation experiments | Not yet implemented |
 
-The completed RQ1 experiment and its interpretation are documented in [`report/rq1.md`](report/rq1.md).
+The experimental results and interpretation are documented in [`report/rq1.md`](report/rq1.md) and [`report/rq2.md`](report/rq2.md).
 
 ## Model overview
 
@@ -63,26 +63,30 @@ src/rae/
     selectors.py      Performance, Scout and Oracle selectors
     pipeline.py       Multi-stage simulation pipeline
     learning.py       Training data and ML selectors
+    generations.py    Retraining across successive independent cohorts
     metrics.py        Fairness and selection-efficiency metrics
 
 experiments/
-    common.py         Shared experiment settings and statistics
+    common.py         Shared RQ1 experiment settings and statistics
     run_rq1.py        RQ1 simulation runner
     analyze_rq1.py    RQ1 summary statistics and paired comparisons
     plot_rq1.py       RQ1 figure generation
+    run_rq2.py        RQ2 experiments and paired generation analysis
+    plot_rq2.py       RQ2 figure generation from saved CSV results
 
 tests/
-    Unit tests for the simulator, selectors, metrics and RQ1 workflow
+    Unit tests for the simulator, selectors, metrics and RQ1/RQ2 workflows
 
 report/
     rq1.md            RQ1 methodology, results and interpretation
-    figures/          Figures generated from the RQ1 analysis
+    rq2.md            RQ2 methodology, results and interpretation
+    figures/          Figures generated from the RQ1 and RQ2 analyses
 
 .github/workflows/
     ci.yml            GitHub Actions continuous integration
 ```
 
-Generated experiment outputs are written to `results/`, which is ignored by Git. The scripts and configuration needed to regenerate the RQ1 outputs are versioned in the repository.
+Generated experiment outputs are written to `results/`, which is ignored by Git. The scripts, tests, methodology and report figures needed to reproduce and interpret the study are versioned in the repository; the raw experiment CSV files are not tracked.
 
 ## Environment setup
 
@@ -152,13 +156,59 @@ Generate the report figures from the paired results with:
 python -m experiments.plot_rq1
 ```
 
-The figures are written to `report/figures/`. They are tracked by Git so that the RQ1 report renders with its visual results. The CSV files are not tracked; retain the generated files locally when reproducing or extending the analysis.
+The figures are written to `report/figures/`.
+
+## Reproducing RQ2
+
+RQ2 has two parts. Part A studies the effect of training exposure across the three selection stages. Part B studies repeated ML retraining across six successive generations of independent cohorts.
+
+### Part A — Across selection stages
+
+The reported experiment uses 10 independent seeds and 20,000 athletes per cohort. It compares a memoryless performance selector with a Scout selector with memory across exposure weights 0, 0.5, 1 and 2:
+
+```powershell
+python -m experiments.run_rq2 --part stages --seeds 10 --athletes 20000
+```
+
+This writes:
+
+- `results/rq2_stages.csv`
+- `results/rq2_stages_summary.csv`
+- `results/rq2_stages_paired_differences.csv`
+
+### Part B — Across successive cohorts
+
+The reported experiment uses 10 independent seeds, two cohorts per generation, six generations (0 through 5), exposure weights 0 and 1, two training targets, two birth-information settings and three ML architectures. Run each architecture separately:
+
+```powershell
+python -m experiments.run_rq2 --part generations --model linear --seeds 10 --athletes 20000
+python -m experiments.run_rq2 --part generations --model linear_by_stage --seeds 10 --athletes 20000
+python -m experiments.run_rq2 --part generations --model gbm --seeds 10 --athletes 20000
+```
+
+Each run writes a raw CSV, a generation summary and paired generation comparisons under `results/`. The paired comparisons average the two cohorts within each seed before calculating differences and confidence intervals across seeds.
+
+To regenerate the summary and paired-comparison CSVs from an existing raw generation CSV without rerunning the simulations, use:
+
+```powershell
+python -m experiments.run_rq2 --part generations --model linear --analyze-existing
+python -m experiments.run_rq2 --part generations --model linear_by_stage --analyze-existing
+python -m experiments.run_rq2 --part generations --model gbm --analyze-existing
+```
+
+After the Part A and all three Part B result files have been generated, create the RQ2 figures:
+
+```powershell
+python -m experiments.plot_rq2
+```
+
+The figures are written to `report/figures/`. The RQ2 report is [`report/rq2.md`](report/rq2.md). Raw CSV files in `results/` are not tracked by Git; retain them locally when reproducing or extending the analysis.
 
 For command-line options, run the relevant module with `--help`.
 
 ## Previous prototype
 
-An earlier prototype of the project is available at [Keniota02/rae-feedback-loops](https://github.com/Keniota02/rae-feedback-loops). The current repository is an independent reimplementation. The comparison with the previous prototype is documented in the RQ1 report and is based on the aggregate results published there; the previous per-seed RQ1 CSV files are not tracked in that repository.
+An earlier prototype of the project is available at [Keniota02/rae-feedback-loops](https://github.com/Keniota02/rae-feedback-loops). The current repository is an independent reimplementation. The comparison with the previous prototype is documented in the RQ1 report and is based on the aggregate results published there; the previous per-seed RQ1 result files are not tracked in that repository.
 
 ## Development workflow
 
