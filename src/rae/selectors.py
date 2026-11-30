@@ -27,6 +27,11 @@ class StageContext:
     judgement_noise:
         Standard normal random values for subjective selector noise,
         aligned with the candidate rows.
+    adult_maturation_weight:
+        Weight assigned to biological maturity in the Oracle's adult-potential target.
+    selection_rng:
+        Independent random generator for stochastic selection strategies.
+        None when the context is created outside the simulation pipeline.
     """
 
     stage: int
@@ -35,6 +40,7 @@ class StageContext:
     history: np.ndarray
     judgement_noise: np.ndarray
     adult_maturation_weight: float = 0.0
+    selection_rng: np.random.Generator | None = None
 
     def __post_init__(self):
         """Validate the consistency of the stage context."""
@@ -81,6 +87,11 @@ class StageContext:
         if not np.isfinite(adult_maturation_weight) or adult_maturation_weight < 0.0:
             raise ValueError("adult_maturation_weight must be finite and non-negative.")
 
+        if self.selection_rng is not None and not isinstance(
+            self.selection_rng, np.random.Generator
+        ):
+            raise TypeError("selection_rng must be a NumPy Generator or None.")
+
         object.__setattr__(
             self,
             "adult_maturation_weight",
@@ -93,12 +104,23 @@ class StageContext:
         return np.asarray(self.history, dtype=float)[-1]
 
 
-class Selector(Protocol):
-    """Interface shared by all selection strategies."""
+class ScoredSelector(Protocol):
+    """Selector that ranks candidates through individual scores."""
 
     def scores(self, context: StageContext) -> np.ndarray:
         """Return one selection score per candidate."""
         ...
+
+
+class CustomSelector(Protocol):
+    """Selector that directly determines which candidates are selected."""
+
+    def select(self, context: StageContext, k: int) -> np.ndarray:
+        """Return the positions of the selected candidates."""
+        ...
+
+
+Selector = ScoredSelector | CustomSelector
 
 
 @dataclass(frozen=True)
@@ -217,24 +239,52 @@ def choose(
 ) -> np.ndarray:
     """Return the positions of the k selected candidates.
 
-    Scores are ranked in descending order. Ties preserve the original
-    candidate order through the stable top-k selection function.
+    Selectors may either:
+    - implement ``select(context, k)`` to apply a custom selection rule;
+    - implement only ``scores(context)`` to use the standard top-k ranking.
+
+    Custom selections are validated to contain exactly k distinct,
+    valid candidate positions.
     """
     if isinstance(k, bool) or not isinstance(k, (int, np.integer)):
         raise TypeError("k must be an integer.")
 
-    if not 1 <= k <= len(context.candidates):
+    n_candidates = len(context.candidates)
+
+    if not 1 <= k <= n_candidates:
         raise ValueError("k must be between 1 and the candidate count.")
 
+    # Use a custom selection rule when the selector provides one.
+    custom_select = getattr(selector, "select", None)
+
+    if callable(custom_select):
+        selected = np.asarray(custom_select(context, k))
+
+        if selected.ndim != 1 or selected.size != k:
+            raise ValueError("selector must return exactly k candidate positions.")
+
+        if not np.issubdtype(selected.dtype, np.integer):
+            raise TypeError("selected positions must be integers.")
+
+        selected = selected.astype(int, copy=False)
+
+        if ((selected < 0) | (selected >= n_candidates)).any():
+            raise ValueError("selected positions must refer to valid candidates.")
+
+        if np.unique(selected).size != k:
+            raise ValueError("selected positions must be distinct.")
+
+        return selected.copy()
+
+    # Otherwise, preserve the existing score-based top-k behaviour.
     scores = np.asarray(selector.scores(context), dtype=float)
 
-    if scores.shape != (len(context.candidates),):
+    if scores.shape != (n_candidates,):
         raise ValueError("selector must return exactly one score per candidate.")
 
     if not np.isfinite(scores).all():
         raise ValueError("selector scores must contain only finite values.")
 
-    # Use the existing top-k implementation instead of duplicating ranking logic.
     score_frame = pd.DataFrame({"score": scores})
 
     selected = select_top_k(
