@@ -131,7 +131,7 @@ $$
 Biological maturation is generated as:
 
 $$
-M_i = \rho A_i + \sqrt{1-\rho^2}\,\epsilon_i^M,
+M_i = \rho A_i + \sqrt{1-\rho^2}\ \epsilon_i^M,
 \qquad \epsilon_i^M \sim \mathcal{N}(0,1),
 $$
 
@@ -157,7 +157,7 @@ where:
 Exposure is determined by previous selections:
 
 $$
-E_{i,s} = g\,N_{i,s}^{\mathrm{previous}},
+E_{i,s} = g N_{i,s}^{\mathrm{previous}},
 $$
 
 where $g$ is the exposure gain and $N_{i,s}^{\mathrm{previous}}$ is the number of earlier stages at which the athlete was selected. The exposure contribution is zero at the first stage. It increases observed performance at later stages for athletes previously selected.

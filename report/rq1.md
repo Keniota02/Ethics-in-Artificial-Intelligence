@@ -53,9 +53,9 @@ The Q1/Q4 ratio measures selection disparity, whereas talent loss measures harm 
 
 Results are averaged over 20 seeds. Confidence intervals use the Student-t distribution with a 95% confidence level. Differences between an ML selector and its historical selector are computed within the same seed:
 
-\[
+$$
 \Delta = \text{Metric}_{ML} - \text{Metric}_{historical}.
-\]
+$$
 
 For the Q1/Q4 ratio and the Equal Opportunity Gap, positive differences indicate greater disparity. For talent loss and regret, negative differences indicate improvement. For mean selected talent, positive differences indicate improved selection efficiency.
 

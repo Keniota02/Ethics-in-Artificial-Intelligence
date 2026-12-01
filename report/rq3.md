@@ -80,12 +80,12 @@ Absolute results are summarized across 20 independent seeds using means and 95% 
 
 Mitigation effects are calculated as paired differences within seed:
 
-\[
+$$
 \Delta =
 \text{Metric}_{\text{mitigation}}
 -
 \text{Metric}_{\text{baseline}}
-\]
+$$
 
 The baseline is the corresponding unmitigated Scout or ML selector under the same exposure condition.
 
