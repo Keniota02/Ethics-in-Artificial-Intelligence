@@ -108,6 +108,10 @@ The ethical problem is not limited to whether an algorithm uses birth date as an
 
 The project therefore treats fairness as a multi-dimensional evaluation problem. It measures both selection-rate differences between birth quarters and the exclusion of high-talent athletes. It also examines whether changes in these outcomes are accompanied by changes in regret and mean selected talent. These measures are not interchangeable, and no single metric can fully represent the interests of athletes or the broader social goals of a sport organisation.
 
+Two established AI-ethics frameworks provide a broader normative context for these choices. The AI4People framework identifies five ethical principles for AI: beneficence, non-maleficence, autonomy, justice, and explicability [6]. The European Commission's Ethics Guidelines for Trustworthy AI identify seven requirements: human agency and oversight, technical robustness and safety, privacy and data governance, transparency, diversity, non-discrimination and fairness, societal and environmental well-being, and accountability [7].
+
+The present project addresses these principles primarily through the evaluation of fairness, unequal exclusion, and the potential harm caused by opportunity-related feedback. Transparency is supported by explicitly documenting the simulator's assumptions, experimental conditions, and limitations, as well as by providing reproducible code and statistical analyses. However, the study does not implement a real-world decision-support system and therefore does not directly evaluate operational human oversight, accountability mechanisms, or privacy governance for athlete data. These remain important requirements for any future deployment.
+
 ---
 
 ## 3. Simulation model
@@ -765,7 +769,7 @@ The difference between these findings is informative. A system can exhibit reinf
 
 The RQ1 results show that explicitly supplying birth position can change model behaviour, but withholding it does not guarantee fairness. Current performance, performance history, previous selections, and stage may carry information correlated with relative age or maturation. The ethical question is therefore not only whether a model receives a birth-date feature, but also what information can be reconstructed from its other inputs.
 
-The project compares linear models and gradient boosting, but it does not implement a dedicated explainability or feature-attribution analysis. The results show outcome differences between model configurations; they do not fully explain the internal reasons for each model's predictions. A real decision-support system would need further work on interpretability, documentation, monitoring, and meaningful human oversight.
+The project compares linear models and gradient boosting, but it does not implement a dedicated explainability or feature-attribution analysis. The results show outcome differences between model configurations; they do not fully explain the internal reasons for each model's predictions. A real decision-support system would need further work on interpretability, documentation, monitoring, and meaningful human oversight [7].
 
 ### 11.5 Ethical trade-offs in mitigation
 
@@ -987,6 +991,10 @@ The simulation provides a reproducible framework for exploring these mechanisms.
 
 [4] Q. Tang, X. Wei, and B. Tan, “The role of machine learning in talent identification for team sports: a systematic review,” *Journal of Sports Science & Medicine*, vol. 25, no. 1, pp. 58–83, 2026. https://doi.org/10.52082/jssm.2026.58
 
-[5] C. Butcher et al., “Reducing the influence of biological maturity on talent selection and development in youth team sports: a systematic review of interventions,” *International Journal of Sports Science & Coaching*, vol. 21, no. 5, 2026. https://doi.org/10.1177/17479541261466494
+[5] C. Butcher, J. O'Brien-Smith, J. Fransen, and M. Smith, “Reducing the influence of biological maturity on talent selection and development in youth team sports: A systematic review of interventions,” *International Journal of Sports Science & Coaching*, vol. 21, no. 5, pp. 3468–3481, 2026. https://doi.org/10.1177/17479541261466494
+
+[6] L. Floridi, J. Cowls, M. Beltrametti, R. Chatila, P. Chazerand, V. Dignum, C. Luetge, R. Madelin, U. Pagallo, F. Rossi, B. Schafer, P. Valcke, and E. Vayena, “AI4People—An Ethical Framework for a Good AI Society: Opportunities, Risks, Principles, and Recommendations,” *Minds and Machines*, vol. 28, pp. 689–707, 2018. https://doi.org/10.1007/s11023-018-9482-5
+
+[7] European Commission, High-Level Expert Group on Artificial Intelligence, *Ethics Guidelines for Trustworthy AI*, 2019. https://doi.org/10.2759/346720
 
 ---
