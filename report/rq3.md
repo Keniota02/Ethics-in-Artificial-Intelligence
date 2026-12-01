@@ -214,28 +214,6 @@ For example, with exposure disabled:
 
 The main conclusions therefore do not depend on the presence of the explicit exposure contribution. The relative ranking of the policies remains consistent across the two exposure settings, although the magnitude of some effects changes.
 
-### 3.7 Comparison with the previous implementation
-
-The previous repository reports RQ3 Q1/Q4 ratios for exposure weight 1 in [report/report.md, Section 5.5](https://github.com/Keniota02/rae-feedback-loops/blob/main/report/report.md).
-
-The new implementation reproduces the published aggregate ratios closely:
-
-| Mitigation | Previous Scout | Current Scout | Previous ML | Current ML |
-|---|---:|---:|---:|---:|
-| None | 3.01 | 3.011 | 3.18 | 3.198 |
-| RA-adjusted 0.5 | 1.61 | 1.618 | 1.45 | 1.448 |
-| RA-adjusted 1.0 | 1.01 | 1.001 | 1.00 | 0.994 |
-| Quota 0.5 | 3.01 | 3.004 | 3.17 | 3.175 |
-| Quota 1.0 | 1.00 | 1.003 | 1.00 | 1.003 |
-| Bio-banding 0.5 | 2.47 | 2.436 | 2.57 | 2.543 |
-| Bio-banding 1.0 | 1.57 | 1.550 | 1.56 | 1.572 |
-| Rotating 0.2 | 3.03 | 3.025 | 3.21 | 3.216 |
-| Rotating 0.4 | 3.06 | 3.033 | 3.23 | 3.234 |
-
-The agreement supports the conclusion that the independent reimplementation preserves the principal RQ3 patterns and the magnitude of the reported effects.
-
-This is a comparison of published aggregate values, not an exact replication test. The previous repository does not provide the old per-seed result files, so paired statistical comparisons between the two implementations cannot be performed.
-
 ## 4. Answer to RQ3
 
 The results show that different mitigation strategies address different dimensions of the Relative Age Effect and involve different consequences for selection efficiency.
@@ -263,7 +241,5 @@ The experiment uses one ML architecture for RQ3, chosen because it showed the st
 The study uses 20 independent seeds and does not apply a multiple-comparison correction to the paired comparisons. The confidence intervals are therefore descriptive at the condition level.
 
 Random streams for stochastic selection are separated from performance, dropout and subjective judgement. However, once different policies produce different candidate pools, stochastic selection and maturity-estimation draws are not guaranteed to correspond to identical athlete-level random draws across policies. The comparisons are paired by seed and test-cohort configuration, but not every stochastic draw is matched athlete by athlete.
-
-Finally, the comparison with the previous implementation is based on published aggregate results, because old per-seed RQ3 outputs are not available.
 
 The simulator uses no personal data. It is intended to explore selection mechanisms and compare policies, not to predict individual athletes' real-world potential.

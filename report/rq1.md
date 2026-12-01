@@ -76,41 +76,9 @@ The historical Scout already produces a Q1/Q4 ratio close to three. Adding an ex
 
 The Oracle provides a benchmark: it selects the highest-talent athletes and has zero talent loss and zero regret. Its observed Q1/Q4 ratio is close to one, with small deviations due to finite-sample variation.
 
-## 5. Comparison with the previous implementation
+## 5. Machine-learning results
 
-The previous repository reports RQ1 results in [report/report.md, Section 5.2](https://github.com/Keniota02/rae-feedback-loops/blob/main/report/report.md).
-
-Its historical Q1/Q4 ratios with exposure disabled are 2.95 for the Scout and 3.36 for the Biased Scout. The present implementation obtains 2.956 and 3.373, respectively.
-
-The agreement supports the conclusion that the reimplementation preserves the original model calibration and the magnitude of the baseline RAE.
-
-The following table compares the paired Q1/Q4 differences reported in the previous repository with those obtained in the current experiments. All values refer to exposure disabled. New values are shown as mean paired difference ± 95% confidence-interval half-width.
-
-### Historical source: Scout
-
-| Training target | Birth info | Previous: Linear | Previous: Per-stage | Previous: GBM | Current: Linear | Current: Per-stage | Current: GBM |
-|---|---|---:|---:|---:|---:|---:|---:|
-| Decisions | No | +0.09 | +0.09 | +0.08 | +0.112 ± 0.058 | +0.111 ± 0.060 | +0.097 ± 0.067 |
-| Decisions | Yes | +0.09 | +0.08 | +0.13 | +0.123 ± 0.059 | +0.145 ± 0.066 | +0.151 ± 0.073 |
-| Later performance | No | +0.06 | +0.06 | +0.03 | +0.077 ± 0.062 | +0.090 ± 0.060 | +0.058 ± 0.062 |
-| Later performance | Yes | +0.24 | −0.14 | +0.02 | +0.273 ± 0.068 | −0.127 ± 0.077 | −0.076 ± 0.095 |
-
-### Historical source: Biased Scout
-
-| Training target | Birth info | Previous: Linear | Previous: Per-stage | Previous: GBM | Current: Linear | Current: Per-stage | Current: GBM |
-|---|---|---:|---:|---:|---:|---:|---:|
-| Decisions | No | −0.29 | −0.28 | −0.28 | −0.272 ± 0.069 | −0.281 ± 0.072 | −0.265 ± 0.070 |
-| Decisions | Yes | +0.12 | +0.12 | +0.20 | +0.107 ± 0.068 | +0.124 ± 0.073 | +0.229 ± 0.097 |
-| Later performance | No | −0.36 | −0.35 | −0.37 | −0.340 ± 0.067 | −0.337 ± 0.068 | −0.343 ± 0.066 |
-| Later performance | Yes | −0.16 | −0.54 | −0.42 | −0.140 ± 0.076 | −0.541 ± 0.081 | −0.484 ± 0.094 |
-
-The new results reproduce the main patterns of the previous implementation. Differences are generally small relative to the reported confidence intervals and do not change the qualitative interpretation.
-
-This is a comparison of published aggregate results, not an exact replication test: the previous repository does not track its per-seed RQ1 result files. Consequently, paired statistical comparisons between the two implementations cannot be performed.
-
-## 6. Machine-learning results
-
-### 6.1 Amplification depends on the training target and model
+### 5.1 Amplification depends on the training target and model
 
 The paired Q1/Q4 results show that ML selectors do not amplify the RAE uniformly.
 
@@ -130,7 +98,7 @@ These results indicate that amplification is not determined by the historical da
 
 ![RQ1 Q1/Q4 paired differences — Biased Scout](figures/rq1_q1q4_biased_scout.png)
 
-### 6.2 Talent loss and selection efficiency
+### 5.2 Talent loss and selection efficiency
 
 For each metric, there are 48 paired ML-versus-historical comparisons: three model architectures, four training configurations, two historical selectors and two exposure settings.
 
@@ -145,7 +113,7 @@ Averaging the 48 paired differences, ML selectors reduce overall talent loss by 
 
 The mean regret reduction is approximately 0.113. This is not an independent result from mean selected talent: regret is defined relative to the Oracle cohort of the same size, so the two differences are equal in magnitude and opposite in sign.
 
-### 6.3 Fairness is not guaranteed by improved efficiency
+### 5.3 Fairness is not guaranteed by improved efficiency
 
 The Equal Opportunity Gap point estimate is positive in 45 of the 48 paired comparisons. In 36 comparisons, the paired 95% confidence interval is entirely above zero; in the remaining 12, it includes zero. No comparison has a confidence interval entirely below zero.
 
@@ -161,7 +129,7 @@ The confidence-interval counts above are descriptive: no correction for multiple
 
 ![RQ1 fairness and efficiency trade-off](figures/rq1_fairness_efficiency_tradeoff.png)
 
-## 7. Effect of training exposure
+## 6. Effect of training exposure
 
 The RQ1 experiment also evaluates exposure weights of zero and one.
 
@@ -169,9 +137,7 @@ For the historical Scout, changing the exposure weight from zero to one increase
 
 For the Biased Scout, the exposure condition increases overall talent loss by approximately 0.0018, with a paired 95% confidence interval above zero. The Q1/Q4 ratio, Q4 talent loss and Equal Opportunity Gap changes are not distinguishable from zero at the 95% level.
 
-These findings are consistent with the previous repository: training exposure has an effect, but it is modest relative to the baseline maturation-related bias. The multi-stage and cross-cohort dynamics of the feedback loop are examined separately in RQ2.
-
-## 8. Answer to RQ1
+## 7. Answer to RQ1
 
 The experiments show that machine-learning selectors trained on historical outcomes do not amplify the Relative Age Effect in a uniform or inevitable way.
 
@@ -185,14 +151,12 @@ Three mechanisms help explain the results:
 
 The central conclusion is that improved selection efficiency does not guarantee improved fairness. Auditing only overall accuracy or talent retention would miss disparities across birth quarters. Both disparity measures and talent-loss measures should be examined when evaluating data-driven talent selection.
 
-## 9. Limitations
+## 8. Limitations
 
 The results describe a synthetic simulation and do not predict real-world sporting outcomes. The model assumes that latent talent is independent of birth date, uses a simplified maturation mechanism and represents training exposure as an additive contribution to observed performance.
 
 The later-performance regime also has selective labels: only athletes who remain in the system can contribute next-stage performance observations.
 
 The experiment uses 20 random seeds. Although paired confidence intervals improve the comparison between selectors, the number of seeds is limited and no multiple-comparison correction is applied to the collection of paired tests.
-
-Finally, the comparison with the previous implementation relies on aggregate values in its report. The old per-seed results are not available in the repository, so the comparison cannot establish exact numerical replication.
 
 The simulator is intended to explore mechanisms and compare selection policies. It does not use personal data and should not be interpreted as a predictor of individual athletes' real-world potential.

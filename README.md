@@ -12,7 +12,7 @@ The study uses synthetic athletes whose latent talent is known by construction a
 - **RQ2 — Feedback loops.** Does the training-exposure feedback loop increase talent loss across successive selection stages and cohorts?
 - **RQ3 — Mitigation.** Which mitigation strategies reduce talent loss, and what is their cost in terms of selection efficiency?
 
-The proposed RQ3 mitigation strategies are relative-age-adjusted scores, bio-banding, birth-quarter quotas and rotating selection slots.
+RQ3 evaluates relative-age-adjusted scores, bio-banding, birth-quarter quotas and rotating selection slots.
 
 ## Current implementation status
 
@@ -25,9 +25,9 @@ The proposed RQ3 mitigation strategies are relative-age-adjusted scores, bio-ban
 | ML selectors and historical training-data construction | Implemented and tested |
 | RQ1 experimental runner, paired analysis and figures | Completed and documented |
 | RQ2 experiments across stages and successive cohorts | Completed and documented |
-| RQ3 mitigation experiments | Not yet implemented |
+| RQ3 mitigation strategies, experiments, paired analysis and figures | Completed and documented |
 
-The experimental results and interpretation are documented in [`report/rq1.md`](report/rq1.md) and [`report/rq2.md`](report/rq2.md).
+The experimental methods, results and interpretation are documented in [`report/rq1.md`](report/rq1.md), [`report/rq2.md`](report/rq2.md) and [`report/rq3.md`](report/rq3.md).
 
 ## Model overview
 
@@ -49,7 +49,7 @@ The project distinguishes selection disparity from harm to high-talent athletes.
 - **Mean selected talent:** average latent talent of the selected cohort.
 - **Regret:** difference between the mean talent of an Oracle-selected cohort of the same size and the mean talent of the actual selected cohort.
 
-The Q1/Q4 ratio measures disparity between birth quarters. Talent loss and the Equal Opportunity Gap measure whether high-talent athletes are excluded and whether that exclusion differs across quarters. These metrics are related, but they are not interchangeable.
+The Q1/Q4 ratio measures disparity between birth quarters. Talent loss and the Equal Opportunity Gap measure whether high-talent athletes are excluded and whether that exclusion differs across quarters. These metrics are related, but they are not interchangeable. Mean selected talent and regret are mathematically linked for a fixed cohort and selection size, because regret is calculated relative to the Oracle mean.
 
 ## Repository structure
 
@@ -60,27 +60,31 @@ src/rae/
     population.py     Synthetic athlete population
     performance.py    Observed-performance generation
     selection.py      Selection utilities
-    selectors.py      Performance, Scout and Oracle selectors
+    selectors.py      Performance, Scout, Oracle and selector interfaces
     pipeline.py       Multi-stage simulation pipeline
     learning.py       Training data and ML selectors
     generations.py    Retraining across successive independent cohorts
+    mitigations.py    RQ3 mitigation strategies
     metrics.py        Fairness and selection-efficiency metrics
 
 experiments/
-    common.py         Shared RQ1 experiment settings and statistics
+    common.py         Shared experiment settings and statistics
     run_rq1.py        RQ1 simulation runner
     analyze_rq1.py    RQ1 summary statistics and paired comparisons
     plot_rq1.py       RQ1 figure generation
     run_rq2.py        RQ2 experiments and paired generation analysis
     plot_rq2.py       RQ2 figure generation from saved CSV results
+    run_rq3.py        RQ3 mitigation experiments and paired analysis
+    plot_rq3.py       RQ3 figure generation from saved CSV results
 
 tests/
-    Unit tests for the simulator, selectors, metrics and RQ1/RQ2 workflows
+    Tests for the simulator, selectors, metrics and RQ1/RQ2/RQ3 workflows
 
 report/
     rq1.md            RQ1 methodology, results and interpretation
     rq2.md            RQ2 methodology, results and interpretation
-    figures/          Figures generated from the RQ1 and RQ2 analyses
+    rq3.md            RQ3 methodology, results and interpretation
+    figures/          Figures generated from the RQ1, RQ2 and RQ3 analyses
 
 .github/workflows/
     ci.yml            GitHub Actions continuous integration
@@ -202,13 +206,46 @@ After the Part A and all three Part B result files have been generated, create t
 python -m experiments.plot_rq2
 ```
 
-The figures are written to `report/figures/`. The RQ2 report is [`report/rq2.md`](report/rq2.md). Raw CSV files in `results/` are not tracked by Git; retain them locally when reproducing or extending the analysis.
+The figures are written to `report/figures/`. The RQ2 report is [`report/rq2.md`](report/rq2.md).
+
+## Reproducing RQ3
+
+RQ3 compares the Scout and a pooled linear ML selector trained on later observed performance with birth information. For each of the two exposure weights (0 and 1), the ML selector is trained on three historical Scout cohorts and evaluated on a fresh cohort. The experiment uses 20 independent seeds and 20,000 athletes per cohort.
+
+Each base selector is evaluated without mitigation and with eight mitigation variants:
+
+- Relative-age-adjusted scores (strength 0.5 and 1.0).
+- Birth-quarter quotas (reserved share 0.5 and 1.0).
+- Bio-banding (reserved share 0.5 and 1.0).
+- Rotating selection slots (share 0.2 and 0.4).
+
+Run the reported experiment from the repository root:
+
+```powershell
+python -m experiments.run_rq3 --seeds 20 --model linear --athletes 20000
+```
+
+The runner writes three CSV files to `results/`:
+
+- `rq3_runs_linear.csv` — raw results by seed, exposure, base selector and mitigation.
+- `rq3_summary_linear.csv` — means and 95% Student-t confidence intervals.
+- `rq3_paired_differences_linear.csv` — paired mitigation-minus-baseline differences and confidence intervals.
+
+To regenerate the summary and paired-difference files from an existing raw CSV without rerunning simulations:
+
+```powershell
+python -m experiments.run_rq3 --model linear --analyze-existing
+```
+
+Generate the RQ3 figures from the saved summary and paired-difference files:
+
+```powershell
+python -m experiments.plot_rq3 --model linear
+```
+
+The figures are written to `report/figures/`. The RQ3 methodology, results and limitations are documented in [`report/rq3.md`](report/rq3.md). Raw CSV files in `results/` are not tracked by Git; retain them locally when reproducing or extending the analysis.
 
 For command-line options, run the relevant module with `--help`.
-
-## Previous prototype
-
-An earlier prototype of the project is available at [Keniota02/rae-feedback-loops](https://github.com/Keniota02/rae-feedback-loops). The current repository is an independent reimplementation. The comparison with the previous prototype is documented in the RQ1 report and is based on the aggregate results published there; the previous per-seed RQ1 result files are not tracked in that repository.
 
 ## Development workflow
 
