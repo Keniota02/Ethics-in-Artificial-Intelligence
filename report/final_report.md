@@ -4,9 +4,8 @@
 
 **Course:** Ethics in Artificial Intelligence  
 **Institution:** University of Bologna  
-**Student:** [Name and surname]  
+**Student:** Samuele Gasbarro  
 **Academic year:** 2025/2026  
-**Date:** December 2026
 
 ---
 
@@ -17,8 +16,6 @@ Youth sport organisations commonly group athletes by chronological age and selec
 This project develops a reproducible Python simulator of multi-stage youth talent selection. Synthetic athletes have latent talent that is independent of birth date by construction, while biological maturation is correlated with relative age. Observed performance combines latent talent, maturation, accumulated selection-related exposure, and random noise. Since the simulator retains the latent talent of every athlete, it can measure the exclusion of high-talent individuals directly. Three research questions are investigated: whether ML selectors amplify historical RAE; whether exposure and repeated retraining create feedback effects across stages and cohorts; and how different mitigation strategies affect fairness and selection efficiency.
 
 The experiments show that ML does not amplify RAE uniformly. ML selectors improve overall high-talent retention in the tested configurations, but fairness outcomes depend on the training target, feature availability, and model architecture. Exposure can increase disparity and talent loss across stages, while the experiments do not detect additional cumulative deterioration during repeated retraining on independent cohorts. Relative-age adjustment and full birth-quarter quotas reduce selection disparity, whereas bio-banding provides the largest improvements in talent retention and regret. These findings illustrate that fairness and selection efficiency are related but distinct objectives. The simulator explores mechanisms under explicit assumptions; it is not a predictor of real-world athlete outcomes.
-
-**Keywords:** Relative Age Effect, youth sport, machine learning, algorithmic fairness, feedback loops, talent identification, bio-banding, simulation.
 
 ## Contents
 
@@ -117,36 +114,36 @@ The project therefore treats fairness as a multi-dimensional evaluation problem.
 
 ### 3.1 Population generation
 
-Each simulation begins with an initial cohort of synthetic athletes. Athlete \(i\) has latent talent \(T_i\), a continuous birth position \(B_i\), a birth quarter \(Q_i\), and biological maturation \(M_i\).
+Each simulation begins with an initial cohort of synthetic athletes. Athlete $i$ has latent talent $T_i$, a continuous birth position $B_i$, a birth quarter $Q_i$, and biological maturation $M_i$.
 
 Latent talent is generated independently of birth position:
 
-\[
+$$
 T_i \sim \mathcal{N}(0,1), \qquad B_i \sim \mathcal{U}(0,1).
-\]
+$$
 
 Birth position is mapped to one of four equally sized calendar-year quarters in expectation. A value close to zero represents an athlete born early in the selection year; a value close to one represents an athlete born late in the selection year. Standardised relative age is defined as:
 
-\[
+$$
 A_i = \frac{0.5-B_i}{\sqrt{1/12}}.
-\]
+$$
 
 Biological maturation is generated as:
 
-\[
+$$
 M_i = \rho A_i + \sqrt{1-\rho^2}\,\epsilon_i^M,
 \qquad \epsilon_i^M \sim \mathcal{N}(0,1),
-\]
+$$
 
-where \(\rho\) controls the relationship between relative age and maturation. The default value is \(\rho=0.3\). This construction creates a maturation-related advantage for athletes born earlier in the year without creating an initial difference in latent talent.
+where $\rho$ controls the relationship between relative age and maturation. The default value is $\rho=0.3$. This construction creates a maturation-related advantage for athletes born earlier in the year without creating an initial difference in latent talent.
 
 ### 3.2 Observed performance and exposure
 
 At selection stage \(s\), observed performance is:
 
-\[
+$$
 P_{i,s} = w_T T_i + \beta_m d^s M_i + \lambda_E E_{i,s} + \epsilon_{i,s}^P,
-\]
+$$
 
 where:
 
