@@ -139,7 +139,7 @@ where $\rho$ controls the relationship between relative age and maturation. The 
 
 ### 3.2 Observed performance and exposure
 
-At selection stage \(s\), observed performance is:
+At selection stage $s$, observed performance is:
 
 $$
 P_{i,s} = w_T T_i + \beta_m d^s M_i + \lambda_E E_{i,s} + \epsilon_{i,s}^P,
@@ -147,20 +147,20 @@ $$
 
 where:
 
-- \(w_T\) is the weight of latent talent;
-- \(\beta_m\) is the initial weight of biological maturation;
-- \(d\) is the stage-wise maturation decay factor;
-- \(E_{i,s}\) is accumulated selection-related exposure before stage \(s\);
-- \(\lambda_E\) is the exposure weight;
-- \(\epsilon_{i,s}^P\) is random performance noise.
+- $w_T$ is the weight of latent talent;
+- $\beta_m$ is the initial weight of biological maturation;
+- $d$ is the stage-wise maturation decay factor;
+- $E_{i,s}$ is accumulated selection-related exposure before stage $s$;
+- $\lambda_E$ is the exposure weight;
+- $\epsilon_{i,s}^P$ is random performance noise.
 
 Exposure is determined by previous selections:
 
-\[
+$$
 E_{i,s} = g\,N_{i,s}^{\mathrm{previous}},
-\]
+$$
 
-where \(g\) is the exposure gain and \(N_{i,s}^{\mathrm{previous}}\) is the number of earlier stages at which the athlete was selected. The exposure contribution is zero at the first stage. It increases observed performance at later stages for athletes previously selected.
+where $g$ is the exposure gain and $N_{i,s}^{\mathrm{previous}}$ is the number of earlier stages at which the athlete was selected. The exposure contribution is zero at the first stage. It increases observed performance at later stages for athletes previously selected.
 
 This is an additive proxy for the effect of additional coaching and playing opportunities. It does not permanently change latent talent, and it does not model skill acquisition as a separate dynamic state. That simplification is important when interpreting the results: the model represents an opportunity-related performance contribution, not a fully specified biological or developmental process.
 
@@ -168,7 +168,7 @@ This is an additive proxy for the effect of additional coaching and playing oppo
 
 The default simulation uses three selection stages. The number of athletes selected at each stage is determined by a fraction of the **initial** cohort:
 
-| Stage | Fraction of initial cohort | Number selected when \(N_0=20,000\) |
+| Stage | Fraction of initial cohort | Number selected when $N_0=20,000$ |
 |---|---:|---:|
 | 0 | 0.30 | 6,000 |
 | 1 | 0.20 | 4,000 |
@@ -219,11 +219,11 @@ The **memoryless performance selector** ranks candidates using only current obse
 
 The **Oracle selector** ranks candidates using latent adult potential:
 
-\[
+$$
 O_i = T_i + w_A M_i,
-\]
+$$
 
-where \(w_A\) is the adult-maturation weight. Since \(w_A=0\) in the reported experiments, the Oracle selects athletes by latent talent. The Oracle is an idealised benchmark: it has access to information that a real selector or ML model cannot observe. It is not a feasible practical policy and is not counted as a mitigation strategy.
+where $w_A$ is the adult-maturation weight. Since $w_A=0$ in the reported experiments, the Oracle selects athletes by latent talent. The Oracle is an idealised benchmark: it has access to information that a real selector or ML model cannot observe. It is not a feasible practical policy and is not counted as a mitigation strategy.
 
 ### 4.3 Machine-learning training targets
 
@@ -263,11 +263,11 @@ All metrics are computed from the known latent talent and selection records. Unl
 
 Overall talent loss measures the fraction of initially high-talent athletes who are not selected at a given stage:
 
-\[
+$$
 L_{\mathrm{overall},s} = 1 -
 \frac{\text{number of initially high-talent athletes selected at stage }s}
 {\text{number of initially high-talent athletes in the initial cohort}}.
-\]
+$$
 
 This metric measures exclusion relative to the original high-talent population. It does not condition the denominator on the athletes who remain in the system at a later stage.
 
@@ -275,9 +275,9 @@ This metric measures exclusion relative to the original high-talent population. 
 
 The same loss calculation is performed separately for each birth quarter. The **Equal Opportunity Gap (EO Gap)** is defined as the largest difference in high-talent loss between any two birth quarters:
 
-\[
+$$
 \mathrm{EOGap}_s = \max_q L_{q,s} - \min_q L_{q,s}.
-\]
+$$
 
 A larger value indicates a larger difference in the exclusion of high-talent athletes across birth quarters. A value of zero indicates equal high-talent loss across the four groups, but does not imply that overall talent loss is low.
 
@@ -285,11 +285,11 @@ A larger value indicates a larger difference in the exclusion of high-talent ath
 
 The Q1/Q4 ratio compares the selection rate of athletes born in the first quarter with the selection rate of athletes born in the fourth quarter. Each quarter's selection rate uses the **initial quarter population** as its denominator:
 
-\[
+$$
 R_{Q1/Q4,s} =
 \frac{N_{Q1,\mathrm{selected},s}/N_{Q1,\mathrm{initial}}}
 {N_{Q4,\mathrm{selected},s}/N_{Q4,\mathrm{initial}}}.
-\]
+$$
 
 A value above one indicates a relative selection advantage for Q1; a value close to one indicates parity between Q1 and Q4. The ratio focuses on the two extreme quarters and does not describe the complete distribution across all four quarters.
 
@@ -297,10 +297,10 @@ A value above one indicates a relative selection advantage for Q1; a value close
 
 Mean selected talent is the mean latent talent of athletes selected at the evaluated stage. **Regret** compares this value with the mean latent talent of an Oracle-selected cohort of the same size:
 
-\[
+$$
 \mathrm{Regret}_s =
 \overline{T}_{\mathrm{Oracle},s} - \overline{T}_{\mathrm{selected},s}.
-\]
+$$
 
 Lower regret indicates a selected cohort closer to the Oracle benchmark. For a fixed test cohort and selection size, mean selected talent and regret are mathematically linked: an increase in mean selected talent produces an equal reduction in regret. They should not be interpreted as independent evidence of efficiency improvement.
 
@@ -990,5 +990,3 @@ The simulation provides a reproducible framework for exploring these mechanisms.
 [5] C. Butcher et al., “Reducing the influence of biological maturity on talent selection and development in youth team sports: a systematic review of interventions,” *International Journal of Sports Science & Coaching*, vol. 21, no. 5, 2026. https://doi.org/10.1177/17479541261466494
 
 ---
-
-*End of report.*
