@@ -743,12 +743,6 @@ Each mitigation encodes a different choice about what fairness should mean.
 
 These policies should not be described as universally fair or unfair on the basis of this simulation alone. Their acceptability depends on the purpose of selection, the definition of relevant opportunity, the quality of measurements, and the consequences for the athletes involved.
 
-### 10.6 Well-being and limits of the measured outcomes
-
-The simulator measures selection outcomes, high-talent exclusion, and an efficiency benchmark. It does not directly measure athlete well-being, psychological effects of deselection, injury risk, educational impact, or the long-term social consequences of access to sport. The proposal's broader concern with societal well-being is therefore addressed indirectly through the analysis of opportunity and exclusion, not through a direct welfare model.
-
-Similarly, the synthetic study does not compare sex, socioeconomic status, ethnicity, disability, or different sports. A real system could produce intersecting inequalities that are not visible in birth-quarter metrics. The absence of those dimensions from the simulator should not be interpreted as evidence that they are unimportant.
-
 ---
 
 ## 11. Limitations and threats to validity
@@ -787,40 +781,13 @@ For RQ3, stochastic selection uses random streams separated from performance, dr
 
 ## 12. Further research and recommended extensions
 
-The following extensions would strengthen the study. They are **recommendations for future work**, not experiments completed in this project.
-
-### 12.1 A fully longitudinal feedback model
-
 The most important extension would be to simulate the same athletes over multiple seasons. Athlete identities, training histories, exposure, selection status, and dropout would persist over time. Selection policies would determine access to coaching and playing opportunities; those opportunities would influence future skill development and performance; and the selector could be retrained using the longitudinal data it helped generate.
 
-A factorial design could distinguish four conditions:
-
-| Condition | Exposure affects later performance | Selector is retrained |
-|---|---|---|
-| Baseline | No | No |
-| Exposure only | Yes | No |
-| Retraining only | No | Yes |
-| Full feedback | Yes | Yes |
-
-This would allow the main effects and interaction between individual-level exposure and model retraining to be estimated in a single coherent longitudinal system. It would also more closely represent the original idea of a feedback process across athletes' development pathways.
-
-### 12.2 Parameter sensitivity analysis
-
 A systematic sensitivity analysis should vary the maturation correlation, initial maturation weight, maturation decay, performance-noise level, exposure gain, exposure weight, and dropout probability. This would identify the conditions under which RAE and feedback effects become stronger or weaker, and whether the ranking of mitigation strategies is robust to alternative assumptions.
-
 A suitable design could combine one-at-a-time parameter sweeps for interpretation with a factorial or Latin-hypercube design for interactions. Results should report not only mean outcomes but also uncertainty across seeds and sensitivity to the selected parameter ranges.
 
-### 12.3 More complete mitigation trade-off curves
-
 The current RQ3 experiments use two strengths for each intervention. Future work could evaluate more values between zero and one for relative-age adjustment, quotas, and bio-banding, and more rotation shares and windows. Bio-banding should also be tested under multiple maturity-estimation error levels and alternative numbers of bands.
-
 Such experiments could identify Pareto frontiers between selection disparity, high-talent loss, and regret, rather than selecting a single intervention intensity. They could also introduce operational measures, such as the data collection burden and measurement uncertainty associated with maturity assessment.
-
-### 12.4 Stronger statistical design
-
-Future experiments should consider more independent seeds, pre-specified primary comparisons, and an appropriate correction or hierarchical model for multiple condition-level comparisons. For RQ2, a formal equivalence or non-inferiority framework could help distinguish evidence of negligible retraining drift from a simple failure to detect a difference.
-
-### 12.5 Broader fairness dimensions and human oversight
 
 A more comprehensive model could include multiple sports, sex, socioeconomic context, geographic access, injuries, and other factors that influence development opportunities. It should also evaluate the role of human review, contestability, and explanations for selection recommendations. In real deployments, fairness audits should be accompanied by governance of sensitive athlete data and clear accountability for final decisions.
 
