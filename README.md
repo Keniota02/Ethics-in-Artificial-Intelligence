@@ -14,21 +14,6 @@ The study uses synthetic athletes whose latent talent is known by construction a
 
 RQ3 evaluates relative-age-adjusted scores, bio-banding, birth-quarter quotas and rotating selection slots.
 
-## Current implementation status
-
-| Component | Status |
-|---|---|
-| Synthetic population and birth-quarter generation | Implemented and tested |
-| Observed-performance model and multi-stage selection pipeline | Implemented and tested |
-| Performance-based, Scout and Oracle selectors | Implemented and tested |
-| Talent-loss, fairness and selection-efficiency metrics | Implemented and tested |
-| ML selectors and historical training-data construction | Implemented and tested |
-| RQ1 experimental runner, paired analysis and figures | Completed and documented |
-| RQ2 experiments across stages and successive cohorts | Completed and documented |
-| RQ3 mitigation strategies, experiments, paired analysis and figures | Completed and documented |
-
-The experimental methods, results and interpretation are documented in [`report/rq1.md`](report/rq1.md), [`report/rq2.md`](report/rq2.md) and [`report/rq3.md`](report/rq3.md).
-
 ## Model overview
 
 The simulator represents a cohort of synthetic athletes. Each athlete has latent talent, a birth position within the selection year, a birth quarter and biological maturation. Latent talent is independent of birth date by construction, while biological maturation is correlated with relative age.
