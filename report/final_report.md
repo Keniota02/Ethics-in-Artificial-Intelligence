@@ -25,16 +25,14 @@ The experiments show that ML does not amplify RAE uniformly. ML selectors improv
 4. [Selection systems and machine-learning models](#4-selection-systems-and-machine-learning-models)
 5. [Fairness and selection-efficiency metrics](#5-fairness-and-selection-efficiency-metrics)
 6. [Experimental design and statistical analysis](#6-experimental-design-and-statistical-analysis)
-7. [Implementation and software architecture](#7-implementation-and-software-architecture)
-8. [RQ1 results](#8-results-rq1--historical-bias-and-machine-learning)
-9. [RQ2 results](#9-results-rq2--feedback-across-stages-and-successive-cohorts)
-10. [RQ3 results](#10-results-rq3--mitigation-strategies)
-11. [Integrated discussion and ethical implications](#11-integrated-discussion-and-ethical-implications)
-12. [Limitations and threats to validity](#12-limitations-and-threats-to-validity)
-13. [Further research and recommended extensions](#13-further-research-and-recommended-extensions)
-14. [Reproducibility](#14-reproducibility)
-15. [Conclusions](#15-conclusions)
-16. [References](#references)
+7. [RQ1 results](#7-results-rq1--historical-bias-and-machine-learning)
+8. [RQ2 results](#8-results-rq2--feedback-across-stages-and-successive-cohorts)
+9. [RQ3 results](#9-results-rq3--mitigation-strategies)
+10. [Integrated discussion and ethical implications](#10-integrated-discussion-and-ethical-implications)
+11. [Limitations and threats to validity](#11-limitations-and-threats-to-validity)
+12. [Further research and recommended extensions](#12-further-research-and-recommended-extensions)
+13. [Conclusions](#13-conclusions)
+14. [References](#references)
 
 ---
 
@@ -411,46 +409,9 @@ The RQ1 and RQ3 experiments use 20 seeds; RQ2 uses 10 seeds. No multiple-compari
 
 ---
 
-## 7. Implementation and software architecture
+## 7. Results: RQ1 — Historical bias and machine learning
 
-### 7.1 Technologies
-
-The simulator is implemented in Python 3.11. The main scientific and data-processing dependencies are NumPy, pandas, scikit-learn, SciPy, and Matplotlib. The package is installed in editable mode using pip, and the project includes development dependencies for pytest and Ruff.
-
-### 7.2 Architecture
-
-The implementation separates the model, simulation process, and experimental analysis into modules.
-
-| Module | Responsibility |
-|---|---|
-| `src/rae/config.py` | Central simulation configuration and parameter validation |
-| `src/rae/population.py` | Generation of synthetic athletes, relative age, quarters, talent, and maturation |
-| `src/rae/performance.py` | Generation of observed performance |
-| `src/rae/selection.py` | Common top-k selection utilities |
-| `src/rae/selectors.py` | Performance, Scout, Oracle, and selector interfaces |
-| `src/rae/pipeline.py` | Multi-stage simulation, exposure, dropout, and random-stream management |
-| `src/rae/learning.py` | Training data construction, ML models, and ML selector interface |
-| `src/rae/generations.py` | Repeated retraining across successive independent cohorts |
-| `src/rae/mitigations.py` | RQ3 mitigation strategies |
-| `src/rae/metrics.py` | Fairness and selection-efficiency metrics |
-| `experiments/` | RQ1, RQ2, and RQ3 experiment runners, analysis, and plotting |
-| `tests/` | Unit and experiment-workflow tests |
-
-The selector interface supports both score-based selectors and selectors that directly allocate selection slots. This allows mitigation policies such as quotas and rotating slots to be evaluated through the same multi-stage pipeline as ordinary ranked selectors.
-
-### 7.3 Reproducibility and validation practices
-
-Simulation configuration is centralised in `SimConfig`, and each experiment assigns deterministic seeds to historical and test cohorts. The pipeline uses separate random streams for stage-specific performance noise, subjective judgement, dropout, and stochastic selection. The result is a reproducible simulation protocol with paired experimental comparisons.
-
-The project uses pytest for automated tests and Ruff for linting and formatting checks. The Makefile defines an aggregate `make check` target that runs the checks and test suite. GitHub Actions executes this target on pushes to `main` and on pull requests. At the final integration checkpoint, the project test suite contained 371 passing tests, and the CI check for the documentation-cleanup commit completed successfully.
-
-The test suite verifies core simulation components, selectors, metrics, learning-data construction, generation retraining, mitigation strategies, and experiment workflows. Automated tests support implementation reliability, but they do not prove that the simulator's assumptions are empirically correct or that its conclusions generalise to real sport settings.
-
----
-
-## 8. Results: RQ1 — Historical bias and machine learning
-
-### 8.1 Historical selector baseline
+### 7.1 Historical selector baseline
 
 The historical selectors already show substantial relative-age disparity before ML is introduced. The table reports final-stage means and 95% Student-t confidence-interval half-widths across 20 seeds.
 
@@ -465,7 +426,7 @@ The historical Scout produces a Q1/Q4 ratio close to three. Adding an explicit m
 
 The Oracle provides an idealised upper benchmark: because adult-maturation weight is zero, it selects athletes by latent talent and has zero talent loss and zero regret. Its Q1/Q4 ratio is close to one, with small finite-sample deviations.
 
-### 8.2 RAE amplification is not uniform
+### 7.2 RAE amplification is not uniform
 
 The paired Q1/Q4 results show that ML selectors do not amplify RAE uniformly. The direction and magnitude of the change depend on the historical selector, training target, availability of birth information, and model architecture.
 
@@ -483,7 +444,7 @@ The findings therefore do not support the claim that training on historical outc
 
 *Figure 2. Paired Q1/Q4 differences for ML selectors trained on Biased-Scout-generated historical data. Positive values indicate a higher Q1/Q4 ratio than the historical baseline. Error bars show paired 95% Student-t confidence intervals; exposure is disabled.*
 
-### 8.3 Talent retention and selection efficiency
+### 7.3 Talent retention and selection efficiency
 
 Across the 48 paired ML-versus-historical comparisons (three model architectures, four training configurations, two historical selectors, and two exposure settings):
 
@@ -494,7 +455,7 @@ Across the 48 paired ML-versus-historical comparisons (three model architectures
 
 Averaging the 48 paired differences, ML selectors reduce overall talent loss by approximately 0.038, or 3.8 percentage points, and increase mean selected talent by approximately 0.113 latent-talent units. The average regret reduction is also approximately 0.113. This is not an independent efficiency result, because mean selected talent and regret are mathematically linked for a fixed cohort and selection size.
 
-### 8.4 Fairness is not guaranteed by better efficiency
+### 7.4 Fairness is not guaranteed by better efficiency
 
 The EO Gap point estimate is positive in 45 of the 48 paired comparisons. In 36 comparisons, the paired 95% confidence interval is entirely above zero; in the remaining 12, it includes zero. No comparison has a confidence interval entirely below zero.
 
@@ -506,21 +467,21 @@ These outcomes illustrate an important ethical distinction. ML selectors general
 
 *Figure 3. Paired changes in overall talent loss and EO Gap for ML selectors relative to their historical baselines. Negative horizontal values indicate lower overall talent loss; positive vertical values indicate a larger EO Gap. Error bars show paired 95% confidence intervals.*
 
-### 8.5 Effect of training exposure
+### 7.5 Effect of training exposure
 
 Changing exposure weight from zero to one has a modest but measurable effect on the historical Scout. Its Q1/Q4 ratio increases by approximately 0.055, overall talent loss by approximately 0.0033, and Q4 talent loss by approximately 0.0062. The paired confidence intervals for these three changes are above zero. The EO Gap change is not distinguishable from zero at the 95% level.
 
 For the Biased Scout, exposure increases overall talent loss by approximately 0.0018, with a paired confidence interval above zero. Changes in Q1/Q4, Q4 talent loss, and EO Gap are not distinguishable from zero at the 95% level.
 
-### 8.6 Answer to RQ1
+### 7.6 Answer to RQ1
 
 The experiments show that ML selectors trained on historical outcomes do **not** amplify the Relative Age Effect in a uniform or inevitable way. The historical selection process already contains substantial RAE, and an explicit maturation preference increases the disparity and high-talent loss. ML selectors improve overall high-talent retention and selection efficiency in the tested configurations, but fairness outcomes depend on the target, available birth information, and model architecture. Improved efficiency should therefore not be treated as evidence of improved fairness.
 
 ---
 
-## 9. Results: RQ2 — Feedback across stages and successive cohorts
+## 8. Results: RQ2 — Feedback across stages and successive cohorts
 
-### 9.1 Feedback across selection stages without exposure
+### 8.1 Feedback across selection stages without exposure
 
 With exposure disabled, the Q1/Q4 ratio increases across the three selection stages for both selectors. The increase is much larger for the Scout with memory.
 
@@ -535,7 +496,7 @@ Relative-age disparity can therefore accumulate across stages even when the expl
 
 *Figure 4. Selection outcomes across stages. Mean values and 95% Student-t confidence intervals across 10 seeds, shown by selector and exposure weight.*
 
-### 9.2 Feedback across selection stages with stronger exposure
+### 8.2 Feedback across selection stages with stronger exposure
 
 At exposure weight 2, the stage trajectories are:
 
@@ -557,7 +518,7 @@ For the memoryless selector, all three confidence intervals are above zero. Stro
 
 *Figure 5. Paired exposure effects at the final selection stage relative to exposure weight zero. Error bars show paired 95% Student-t confidence intervals across 10 seeds.*
 
-### 9.3 Retraining across successive independent cohorts
+### 8.3 Retraining across successive independent cohorts
 
 Part B studies a different mechanism: a selector is repeatedly retrained on the immediately preceding generation's logs and evaluated on new independent cohorts.
 
@@ -594,7 +555,7 @@ The first ML deployment is associated with lower average talent loss and regret 
 
 *Figure 7. Retraining trajectories with exposure enabled. Panel and line encodings are the same as in Figure 6.*
 
-### 9.4 First deployment and additional change during retraining
+### 8.4 First deployment and additional change during retraining
 
 Across all three model architectures and all eight experimental configurations, the paired 95% confidence intervals for overall talent loss and regret are below zero for generation 1 minus generation 0:
 
@@ -616,7 +577,7 @@ The point estimates are small and do not form a consistent pattern across archit
 
 *Figure 8. Paired change during retraining, generation 5 minus generation 1. Each point is a mean paired difference across 10 seeds; error bars show 95% Student-t confidence intervals.*
 
-### 9.5 Total change from generation 0 to generation 5
+### 8.5 Total change from generation 0 to generation 5
 
 Relative to the historical baseline, the final generation retains lower talent loss and regret:
 
@@ -626,7 +587,7 @@ Relative to the historical baseline, the final generation retains lower talent l
 
 The results distinguish the first-deployment shift from additional retraining drift. ML deployment changes the selection process relative to the historical Scout, but the experiment does not find a statistically distinguishable additional deterioration during the four subsequent retraining cycles.
 
-### 9.6 Answer to RQ2
+### 8.6 Answer to RQ2
 
 The answer depends on which feedback mechanism is considered.
 
@@ -636,9 +597,9 @@ The answer depends on which feedback mechanism is considered.
 
 ---
 
-## 10. Results: RQ3 — Mitigation strategies
+## 9. Results: RQ3 — Mitigation strategies
 
-### 10.1 Absolute results with exposure enabled
+### 9.1 Absolute results with exposure enabled
 
 The tables report final-stage mean values across 20 seeds at exposure weight 1. Both the Scout and the ML base selector are evaluated without mitigation and with all eight mitigation variants.
 
@@ -676,7 +637,7 @@ The unmitigated ML selector has a higher Q1/Q4 ratio than the Scout (3.198 versu
 
 *Figure 9. Final-stage Q4 high-talent loss and regret, with 95% confidence intervals across 20 seeds. Lower values on both axes are preferable.*
 
-### 10.2 Relative-age adjustment and birth-quarter quotas
+### 9.2 Relative-age adjustment and birth-quarter quotas
 
 Full-strength relative-age adjustment and full birth-quarter quotas bring the Q1/Q4 ratio close to one for both base selectors.
 
@@ -689,7 +650,7 @@ Q4 high-talent loss decreases from 0.788 to approximately 0.652–0.653 for the 
 
 The half-quota condition has almost no effect. Reserving only half of the selection quota proportionally across quarters is generally insufficient to alter the global ranking materially in these configurations.
 
-### 10.3 Bio-banding
+### 9.3 Bio-banding
 
 Bio-banding produces the largest improvements in overall high-talent retention and selection efficiency. With full bio-banding, overall talent loss falls from 0.665 to 0.549 for the Scout and from 0.649 to 0.533 for the ML selector. Q4 talent loss falls from 0.788 to 0.603 and from 0.781 to 0.590, respectively.
 
@@ -697,13 +658,13 @@ Regret decreases from 0.850 to 0.570 for the Scout and from 0.804 to 0.530 for t
 
 Bio-banding is therefore the strongest tested strategy for retaining high-talent athletes and improving selection efficiency, but it does not achieve the same birth-quarter parity as full relative-age adjustment or full quotas.
 
-### 10.4 Rotating selection slots
+### 9.4 Rotating selection slots
 
 Rotating slots do not produce a meaningful reduction in the Q1/Q4 ratio or the EO Gap in the tested configurations. At rotation share 0.4, regret increases from 0.850 to 0.870 for the Scout and from 0.804 to 0.851 for the ML selector. Q4 talent loss also increases, particularly for the ML selector.
 
 The paired comparisons show that the regret increase is distinguishable from zero for both base selectors at both rotation intensities. The increase in Q4 loss is also distinguishable from zero for the ML selector, especially at share 0.4. Under the assumed selection window and parameters, randomising opportunities near the cut-off can reduce selection efficiency without resolving the underlying relative-age disparity.
 
-### 10.5 Paired mitigation effects
+### 9.5 Paired mitigation effects
 
 Selected paired differences at exposure weight 1 are shown below. Each value is the mean mitigation-minus-baseline difference across seeds, followed by the 95% Student-t confidence-interval half-width. Negative values indicate a reduction in the metric.
 
@@ -722,13 +683,13 @@ Selected paired differences at exposure weight 1 are shown below. Each value is 
 
 *Figure 10. Paired mitigation effects relative to the corresponding unmitigated selector. Mean paired differences and 95% Student-t confidence intervals across 20 seeds.*
 
-### 10.6 Exposure sensitivity
+### 9.6 Exposure sensitivity
 
 The qualitative ranking of the mitigation strategies is similar when exposure is disabled. Full relative-age adjustment and full quotas again bring the Q1/Q4 ratio close to one. Full bio-banding produces the largest reductions in overall and Q4 talent loss and regret, while rotating slots remain ineffective.
 
 For example, with exposure disabled, the Scout Q1/Q4 ratio decreases from 2.956 to 1.003 with full relative-age adjustment and to 1.004 with full quotas. For the ML selector, it decreases from 3.229 to 0.989 and 1.003, respectively. Full bio-banding reduces Scout regret from 0.841 to 0.611 and ML regret from 0.803 to 0.556. The main qualitative conclusions therefore do not depend on the explicit exposure contribution, although the magnitude of some effects changes.
 
-### 10.7 Answer to RQ3
+### 9.7 Answer to RQ3
 
 The experiments show that different mitigation strategies address different dimensions of the RAE and have different implications for selection efficiency.
 
@@ -741,15 +702,15 @@ There is no single mitigation that dominates all fairness dimensions. The approp
 
 ---
 
-## 11. Integrated discussion and ethical implications
+## 10. Integrated discussion and ethical implications
 
-### 11.1 Historical data are not neutral descriptions of talent
+### 10.1 Historical data are not neutral descriptions of talent
 
 The RQ1 results show that historical selection decisions and observed outcomes can encode existing selection preferences. A model trained on these records does not simply learn an objective definition of talent; it learns relationships present in the historical labels. When the label is a selection decision, the model imitates past decisions. When the label is later observed performance, it predicts an outcome that is itself affected by maturation, earlier selection, exposure, and continued participation.
 
 The two learning regimes answer different questions. Decision imitation can reproduce historical selection patterns directly. Later-performance prediction may improve measured talent retention in the simulator, but its labels are available only for athletes who remain in the pathway. The model cannot learn the later performance that excluded athletes would have achieved under different development opportunities. This is a form of selective-label problem and is an important limitation of data-driven selection.
 
-### 11.2 Fairness and efficiency are distinct objectives
+### 10.2 Fairness and efficiency are distinct objectives
 
 The experiments demonstrate that a selector can improve overall talent retention while increasing an inequality measure. This is not a contradiction: the metrics describe different properties of the selected cohort. Overall talent loss asks how many initially high-talent athletes are excluded; the EO Gap asks whether that exclusion differs between birth quarters; the Q1/Q4 ratio asks whether early- and late-born athletes have different selection rates.
 
@@ -757,7 +718,7 @@ The same distinction appears in RQ3. Full quotas and relative-age adjustment bri
 
 This matters ethically because a single aggregate accuracy or efficiency score can conceal unequal opportunity. Evaluation should report multiple outcomes and make the value choices behind a mitigation policy explicit.
 
-### 11.3 Feedback loops and opportunity allocation
+### 10.3 Feedback loops and opportunity allocation
 
 Within a cohort, a selection decision affects the exposure that an athlete receives at the next stage. Exposure then contributes to observed performance and can affect later ranking. The RQ2 Part A results show that this mechanism can increase disparity and talent loss, although its incremental effect depends on the selector.
 
@@ -765,13 +726,13 @@ The inter-cohort retraining experiment gives a more qualified result. The first 
 
 The difference between these findings is informative. A system can exhibit reinforcement through repeated decisions within an athlete's own pathway without necessarily showing progressive amplification when only a model is transferred between otherwise independent cohorts.
 
-### 11.4 Birth information, proxies, and transparency
+### 10.4 Birth information, proxies, and transparency
 
 The RQ1 results show that explicitly supplying birth position can change model behaviour, but withholding it does not guarantee fairness. Current performance, performance history, previous selections, and stage may carry information correlated with relative age or maturation. The ethical question is therefore not only whether a model receives a birth-date feature, but also what information can be reconstructed from its other inputs.
 
 The project compares linear models and gradient boosting, but it does not implement a dedicated explainability or feature-attribution analysis. The results show outcome differences between model configurations; they do not fully explain the internal reasons for each model's predictions. A real decision-support system would need further work on interpretability, documentation, monitoring, and meaningful human oversight [7].
 
-### 11.5 Ethical trade-offs in mitigation
+### 10.5 Ethical trade-offs in mitigation
 
 Each mitigation encodes a different choice about what fairness should mean.
 
@@ -782,7 +743,7 @@ Each mitigation encodes a different choice about what fairness should mean.
 
 These policies should not be described as universally fair or unfair on the basis of this simulation alone. Their acceptability depends on the purpose of selection, the definition of relevant opportunity, the quality of measurements, and the consequences for the athletes involved.
 
-### 11.6 Well-being and limits of the measured outcomes
+### 10.6 Well-being and limits of the measured outcomes
 
 The simulator measures selection outcomes, high-talent exclusion, and an efficiency benchmark. It does not directly measure athlete well-being, psychological effects of deselection, injury risk, educational impact, or the long-term social consequences of access to sport. The proposal's broader concern with societal well-being is therefore addressed indirectly through the analysis of opportunity and exclusion, not through a direct welfare model.
 
@@ -790,49 +751,45 @@ Similarly, the synthetic study does not compare sex, socioeconomic status, ethni
 
 ---
 
-## 12. Limitations and threats to validity
+## 11. Limitations and threats to validity
 
-### 12.1 Synthetic population and external validity
+### 11.1 Synthetic population and external validity
 
 The simulator assumes that latent talent is independent of birth date by construction and uses a simplified maturation equation. This is useful for isolating the consequences of a controlled maturation-related performance advantage, but it does not reproduce the full complexity of athlete development. The parameter values are not calibrated against a particular sport, league, country, age group, or academy dataset. Results describe the mechanisms encoded in the simulator and do not estimate real-world effect sizes.
 
-### 12.2 Simplified exposure mechanism
+### 11.2 Simplified exposure mechanism
 
 Exposure is an additive contribution to observed performance determined by previous selections. The model does not separately represent training volume, coaching quality, playing time, skill acquisition, injuries, motivation, or changes in latent ability. It therefore captures an opportunity-related performance advantage in a deliberately compact form, not the full causal dynamics of long-term athlete development.
 
-### 12.3 RQ2 inter-cohort design
+### 11.3 RQ2 inter-cohort design
 
 In Part B, every generation consists of newly generated, independent cohorts. Athlete identities and individual histories do not persist; only the selector is transferred and retrained. Training uses the immediately preceding generation's logs rather than all historical logs. The experiment therefore addresses feedback mediated by repeated model retraining across successive independent cohorts, not a fully longitudinal system in which athletes, clubs, and organisations persist across years.
 
-### 12.4 Sample sizes and statistical inference
+### 11.4 Sample sizes and statistical inference
 
 RQ1 and RQ3 use 20 independent seeds, while RQ2 uses 10. Confidence intervals are calculated separately for many condition-level comparisons, and no multiple-comparison correction is applied. Counts of intervals excluding zero are descriptive. In particular, the absence of a statistically distinguishable generation-1-to-generation-5 difference does not establish exact equivalence or rule out smaller effects.
 
-### 12.5 Selective labels
+### 11.5 Selective labels
 
 The later-performance training regime uses next-stage performance only for athletes with an observed next-stage record. Athletes who leave the pathway do not provide labels. Since remaining in the system depends on earlier selection and dropout, the training data are selective. The model cannot learn counterfactual later performance for athletes who were not retained.
 
-### 12.6 Fairness scope
+### 11.6 Fairness scope
 
 The main group metrics use birth quarters. Q1/Q4 compares only the first and fourth quarters, while EO Gap uses the maximum difference in high-talent loss across all four quarters. Neither metric captures every possible fairness concern. The study does not assess intersectional fairness or other protected and socially relevant characteristics.
 
-### 12.7 Mitigation implementation and paired randomness
+### 11.7 Mitigation implementation and paired randomness
 
 The relative-age correction is a within-pool linear adjustment; it does not test non-linear corrections or other forms of calibration. Birth-quarter quotas enforce proportional representation based on the current candidate pool. Bio-banding depends on the assumed maturity-estimation noise and the choice of three bands. Rotating slots use one specific window and do not rotate the final stage by default. Different operational choices could produce different results.
 
 For RQ3, stochastic selection uses random streams separated from performance, dropout, and subjective judgement. However, policies can create different candidate pools. Maturity-estimation and stochastic-selection draws are therefore not guaranteed to match identical athlete-level random draws across policies. Comparisons are paired by seed and test-cohort configuration, but not every stochastic draw is matched athlete by athlete.
 
-### 12.8 Computational reproducibility
-
-The project provides deterministic seed handling, experiment scripts, tests, and a CI workflow. Raw experiment CSV files are written to `results/`, which is ignored by Git; the scripts, reports, and figures are tracked. The dependency declarations use minimum supported versions rather than a fully locked environment. Re-running the experiments with the same seeds is supported, but exact numerical identity across all future dependency versions is not guaranteed without a version lock or containerised environment.
-
 ---
 
-## 13. Further research and recommended extensions
+## 12. Further research and recommended extensions
 
 The following extensions would strengthen the study. They are **recommendations for future work**, not experiments completed in this project.
 
-### 13.1 A fully longitudinal feedback model
+### 12.1 A fully longitudinal feedback model
 
 The most important extension would be to simulate the same athletes over multiple seasons. Athlete identities, training histories, exposure, selection status, and dropout would persist over time. Selection policies would determine access to coaching and playing opportunities; those opportunities would influence future skill development and performance; and the selector could be retrained using the longitudinal data it helped generate.
 
@@ -847,125 +804,29 @@ A factorial design could distinguish four conditions:
 
 This would allow the main effects and interaction between individual-level exposure and model retraining to be estimated in a single coherent longitudinal system. It would also more closely represent the original idea of a feedback process across athletes' development pathways.
 
-### 13.2 Parameter sensitivity analysis
+### 12.2 Parameter sensitivity analysis
 
 A systematic sensitivity analysis should vary the maturation correlation, initial maturation weight, maturation decay, performance-noise level, exposure gain, exposure weight, and dropout probability. This would identify the conditions under which RAE and feedback effects become stronger or weaker, and whether the ranking of mitigation strategies is robust to alternative assumptions.
 
 A suitable design could combine one-at-a-time parameter sweeps for interpretation with a factorial or Latin-hypercube design for interactions. Results should report not only mean outcomes but also uncertainty across seeds and sensitivity to the selected parameter ranges.
 
-### 13.3 More complete mitigation trade-off curves
+### 12.3 More complete mitigation trade-off curves
 
 The current RQ3 experiments use two strengths for each intervention. Future work could evaluate more values between zero and one for relative-age adjustment, quotas, and bio-banding, and more rotation shares and windows. Bio-banding should also be tested under multiple maturity-estimation error levels and alternative numbers of bands.
 
 Such experiments could identify Pareto frontiers between selection disparity, high-talent loss, and regret, rather than selecting a single intervention intensity. They could also introduce operational measures, such as the data collection burden and measurement uncertainty associated with maturity assessment.
 
-### 13.4 Stronger statistical design
+### 12.4 Stronger statistical design
 
 Future experiments should consider more independent seeds, pre-specified primary comparisons, and an appropriate correction or hierarchical model for multiple condition-level comparisons. For RQ2, a formal equivalence or non-inferiority framework could help distinguish evidence of negligible retraining drift from a simple failure to detect a difference.
 
-### 13.5 Broader fairness dimensions and human oversight
+### 12.5 Broader fairness dimensions and human oversight
 
 A more comprehensive model could include multiple sports, sex, socioeconomic context, geographic access, injuries, and other factors that influence development opportunities. It should also evaluate the role of human review, contestability, and explanations for selection recommendations. In real deployments, fairness audits should be accompanied by governance of sensitive athlete data and clear accountability for final decisions.
 
 ---
 
-## 14. Reproducibility
-
-### 14.1 Environment setup
-
-The project requires Python 3.11. With Conda installed, create and activate the environment from the repository root:
-
-```powershell
-conda env create -f environment.yml
-conda activate rae-rebuild
-python -m pip install -e ".[dev]"
-```
-
-### 14.2 Running code-quality checks and tests
-
-The repository defines an aggregate Makefile target:
-
-```bash
-make check
-```
-
-On Windows PowerShell, or on systems without GNU Make, run the underlying commands directly:
-
-```powershell
-python -m ruff check src tests experiments
-python -m ruff format --check src tests experiments
-python -m pytest
-```
-
-To format the code rather than only check it:
-
-```powershell
-python -m ruff format src tests experiments
-```
-
-### 14.3 Reproducing RQ1
-
-Run each model architecture separately:
-
-```powershell
-python -m experiments.run_rq1 --seeds 20 --model linear --athletes 20000
-python -m experiments.run_rq1 --seeds 20 --model linear_by_stage --athletes 20000
-python -m experiments.run_rq1 --seeds 20 --model gbm --athletes 20000
-```
-
-Then compute summary statistics and paired differences and generate figures:
-
-```powershell
-python -m experiments.analyze_rq1
-python -m experiments.plot_rq1
-```
-
-### 14.4 Reproducing RQ2
-
-Part A — across selection stages:
-
-```powershell
-python -m experiments.run_rq2 --part stages --seeds 10 --athletes 20000
-```
-
-Part B — across successive cohorts, run each model separately:
-
-```powershell
-python -m experiments.run_rq2 --part generations --model linear --seeds 10 --athletes 20000
-python -m experiments.run_rq2 --part generations --model linear_by_stage --seeds 10 --athletes 20000
-python -m experiments.run_rq2 --part generations --model gbm --seeds 10 --athletes 20000
-```
-
-After Part A and all three Part B runs have completed, generate the RQ2 figures:
-
-```powershell
-python -m experiments.plot_rq2
-```
-
-If raw generation CSV files already exist and only the summary and paired-comparison files need to be regenerated, use the relevant `--analyze-existing` option for each model.
-
-### 14.5 Reproducing RQ3
-
-Run the reported RQ3 experiment and generate its figures:
-
-```powershell
-python -m experiments.run_rq3 --seeds 20 --model linear --athletes 20000
-python -m experiments.plot_rq3 --model linear
-```
-
-Summary and paired-difference files can be regenerated from an existing raw CSV without rerunning the simulation:
-
-```powershell
-python -m experiments.run_rq3 --model linear --analyze-existing
-```
-
-### 14.6 Experiment outputs
-
-Experiment runners write raw results and summary tables under `results/`. This directory is ignored by Git, so raw CSV files are not versioned. The scripts, tests, methodology, and report figures needed to reproduce and interpret the study are tracked in the repository. Generated raw CSV files should be retained locally when reproducing or extending the analysis.
-
----
-
-## 15. Conclusions
+## 13. Conclusions
 
 This project developed a controlled simulation of relative-age bias and feedback mechanisms in youth talent selection. By generating latent talent independently of birth date, it separates the underlying potential of athletes from the maturation-related differences that can influence observed performance and selection. The model then allows historical selectors, ML models, exposure mechanisms, and mitigation policies to be compared under reproducible conditions.
 
